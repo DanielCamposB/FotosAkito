@@ -1,0 +1,337 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Dirección de arte "Costa de Algarrobo": ver CLAUDE.md */
+@theme {
+  /* Cambian con el modo oscuro */
+  --color-fibra: #eef5f4;
+  --color-papel: #ffffff;
+  --color-tinta: #0d2f38;
+  --color-plata: #47666e;
+  --color-borde: #cfe0de;
+  --color-laboratorio: #b23c20;
+  /* Iguales en los dos modos */
+  --color-cuarto: #08222b;
+  --color-espuma: #eef5f4;
+  --color-mar: #0f5c6b;
+  --color-ola: #69b3b0;
+  --color-coral: #c4482a;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --font-sans: var(--font-archivo), sans-serif;
+  --font-mono: var(--font-spline-mono), monospace;
+  --font-titulo: var(--font-young), serif;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-fibra: #08191e;
+  --color-papel: #10262d;
+  --color-tinta: #dcefee;
+  --color-plata: #93b4b8;
+  --color-borde: #23444d;
+  --color-laboratorio: #ff9477;
+}
+
+body {
+  background: var(--color-fibra);
+  color: var(--color-tinta);
+  transition: background-color 0.3s, color 0.3s;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-laboratorio);
+  outline-offset: 3px;
+}
+
+@utility titulo {
+  font-family: var(--font-titulo);
+  font-weight: 400;
+  line-height: 1.12;
+}
+
+@utility titulo-portada {
+  font-family: var(--font-titulo);
+  font-weight: 400;
+  line-height: 1.02;
+}
+
+@utility campo {
+  width: 100%;
+  border: 1px solid var(--color-borde);
+  border-radius: 0.875rem;
+  background: var(--color-papel);
+  color: var(--color-tinta);
+  padding: 0.75rem 1rem;
+  &:focus { border-color: var(--color-ola); }
+}
+
+/* Botones: píldora con una ola que sube al pasar el mouse. */
+@utility boton {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-block;
+  border: 1px solid transparent;
+  border-radius: 99px;
+  background: var(--color-coral);
+  color: #fff;
+  padding: 0.75rem 1.5rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: translate 0.25s, box-shadow 0.25s;
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 105% -20% -60%;
+    border-radius: 45%;
+    background: rgb(0 0 0 / 0.22);
+    transition: inset 0.45s;
+  }
+  &:hover { translate: 0 -2px; box-shadow: 0 10px 22px rgb(196 72 42 / 0.35); }
+  &:hover::before { inset: -40% -20% -20%; }
+  &:active { translate: 0 1px; box-shadow: none; }
+  &:disabled { opacity: 0.55; cursor: wait; translate: none; box-shadow: none; }
+}
+
+@utility boton-borde {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-block;
+  border: 1.5px solid currentColor;
+  border-radius: 99px;
+  padding: 0.7rem 1.4rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: translate 0.25s;
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 105% -20% -60%;
+    border-radius: 45%;
+    background: rgb(105 179 176 / 0.35);
+    transition: inset 0.45s;
+  }
+  &:hover { translate: 0 -2px; }
+  &:hover::before { inset: -40% -20% -20%; }
+  &:active { translate: 0 1px; }
+  &:disabled { opacity: 0.35; cursor: default; translate: none; }
+  &:disabled::before { content: none; }
+}
+
+@utility boton-chico {
+  padding: 0.35rem 0.9rem;
+  font-size: 0.8125rem;
+}
+
+/* Botón o enlace de solo icono: muestra su nombre al pasar el mouse o enfocarlo. */
+@utility con-nombre {
+  position: relative;
+  &::after {
+    content: attr(data-nombre);
+    position: absolute;
+    top: calc(100% + 0.25rem);
+    left: 50%;
+    translate: -50% 0;
+    z-index: 30;
+    border-radius: 99px;
+    background: var(--color-cuarto);
+    color: var(--color-espuma);
+    padding: 0.2rem 0.6rem;
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  &:hover::after, &:focus-visible::after { opacity: 1; }
+}
+
+@utility icono-nav {
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 99px;
+  cursor: pointer;
+  transition: background-color 0.2s, translate 0.2s;
+  @media (width < 40rem) { width: 2.25rem; height: 2.25rem; }
+  &:hover { background: rgb(105 179 176 / 0.3); translate: 0 -2px; }
+}
+
+@utility boton-icono {
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1.5px solid var(--color-borde);
+  border-radius: 99px;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s, translate 0.2s;
+  &:hover { border-color: var(--color-ola); background: rgb(105 179 176 / 0.25); translate: 0 -2px; }
+  &:disabled { opacity: 0.3; cursor: default; translate: none; background: none; border-color: var(--color-borde); }
+}
+
+@utility tarjeta {
+  border-radius: 1.5rem;
+  background: var(--color-papel);
+  box-shadow: 0 1px 2px rgb(8 34 43 / 0.08);
+}
+
+/* Fondo de mar de la portada y las zonas destacadas. */
+@utility fondo-mar {
+  background: linear-gradient(165deg, #08222b 0%, #0f5c6b 60%, #2f8a8c 100%);
+  color: var(--color-espuma);
+}
+
+/* Animaciones. Sin soporte o con movimiento reducido, todo se ve fijo. */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  .entrar { animation: entrar 0.6s ease backwards; }
+  .entrar-lento { animation: entrar 0.9s 0.15s ease backwards; }
+  /* Para listas: cada elemento entra un poco después (--i es su posición). */
+  .escalonar { animation: entrar 0.6s ease backwards; animation-delay: calc(min(var(--i), 11) * 70ms); }
+  .marea { animation: marea 9s linear infinite; }
+  .marea-lenta { animation: marea 15s linear infinite reverse; }
+  @supports (animation-timeline: view()) {
+    .revelar {
+      animation: revelar linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before { transition: none !important; }
+}
+@keyframes revelar {
+  from { opacity: 0; translate: 0 2.5rem; }
+}
+@keyframes entrar {
+  from { opacity: 0; translate: 0 1.25rem; }
+}
+@keyframes marea {
+  to { transform: translateX(-50%); }
+}
+
+/* Panel (shadcn/ui): base neutra con coral como acento. Va en :root para alcanzar menús y avisos flotantes. */
+:root:has(.panel) {
+  --background: #ffffff;
+  --foreground: #0a0a0a;
+  --card: #ffffff;
+  --card-foreground: #0a0a0a;
+  --popover: #ffffff;
+  --popover-foreground: #0a0a0a;
+  --primary: #0a0a0a;
+  --primary-foreground: #ffffff;
+  --secondary: #f0f0f0;
+  --secondary-foreground: #0a0a0a;
+  --muted: #f0f0f0;
+  --muted-foreground: #737373;
+  --accent: #f0f0f0;
+  --accent-foreground: #0a0a0a;
+  --destructive: #c4482a;
+  --border: #e5e5e5;
+  --input: #e5e5e5;
+  --ring: #c4482a;
+  --sidebar: #fafafa;
+  --sidebar-foreground: #0a0a0a;
+  --sidebar-primary: #c4482a;
+  --sidebar-primary-foreground: #fff;
+  --sidebar-accent: #f0f0f0;
+  --sidebar-accent-foreground: #0a0a0a;
+  --sidebar-border: #e5e5e5;
+  --sidebar-ring: #c4482a;
+  --color-fibra: #ffffff;
+  --color-papel: #ffffff;
+  --color-tinta: #0a0a0a;
+  --color-plata: #737373;
+  --color-borde: #e5e5e5;
+}
+
+:root[data-theme="dark"]:has(.panel) {
+  --background: #0a0f11;
+  --foreground: #fafafa;
+  --card: #0a0f11;
+  --card-foreground: #fafafa;
+  --popover: #0a0f11;
+  --popover-foreground: #fafafa;
+  --primary: #fafafa;
+  --primary-foreground: #0a0f11;
+  --secondary: #1a262a;
+  --secondary-foreground: #fafafa;
+  --muted: #1a262a;
+  --muted-foreground: #93a4a8;
+  --accent: #1a262a;
+  --accent-foreground: #fafafa;
+  --destructive: #e1704e;
+  --border: #1f2c30;
+  --input: #1f2c30;
+  --ring: #e1704e;
+  --sidebar: #0f171a;
+  --sidebar-foreground: #fafafa;
+  --sidebar-primary: #e1704e;
+  --sidebar-primary-foreground: #fff;
+  --sidebar-accent: #1a262a;
+  --sidebar-accent-foreground: #fafafa;
+  --sidebar-border: #1f2c30;
+  --sidebar-ring: #e1704e;
+  --color-fibra: #0a0f11;
+  --color-papel: #0a0f11;
+  --color-tinta: #fafafa;
+  --color-plata: #93a4a8;
+  --color-borde: #1f2c30;
+}
+
+:root:has(.panel) .titulo {
+  font-family: inherit;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+@layer base {
+  .panel *,
+  [data-slot] {
+    border-color: var(--border);
+  }
+}

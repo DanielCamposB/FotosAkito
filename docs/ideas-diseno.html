@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fotos Akito: 5 ideas de diseño</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Spline+Sans+Mono&family=Young+Serif&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:Archivo,sans-serif;background:#8c8c88;color:#111;padding:20px}
+header.top{max-width:980px;margin:0 auto 20px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.modo{font:600 14px Archivo;padding:10px 16px;cursor:pointer;background:#111;color:#fff;border:0}
+section{max-width:980px;margin:0 auto 28px;background:var(--bg);color:var(--ink);padding:24px;transition:background .35s,color .35s}
+h2{font-size:26px;font-stretch:125%}
+.lib{font:12px 'Spline Sans Mono',monospace;opacity:.7;margin:6px 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.eti{font:11px 'Spline Sans Mono',monospace;opacity:.6;margin-bottom:8px}
+.hero{min-height:220px;padding:22px;display:flex;flex-direction:column;justify-content:flex-end;gap:14px;position:relative;overflow:hidden;background:var(--hero);color:var(--heroInk)}
+.hero h3{font-size:36px;line-height:.95;text-transform:uppercase;font-stretch:62%;font-weight:900}
+.fila{display:flex;gap:10px;flex-wrap:wrap}
+.btn{font:600 14px Archivo;padding:12px 18px;cursor:pointer;position:relative;border:1px solid currentColor;background:transparent;color:inherit;transition:all .3s;overflow:hidden;z-index:0}
+.btn.p{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+.card{background:var(--card);padding:14px;transition:transform .35s,box-shadow .35s}
+.card:hover{transform:translateY(-4px);box-shadow:0 14px 30px #0004}
+.foto{height:100px;background:linear-gradient(135deg,#5b7a86,#1d2b33);margin-bottom:10px}
+.precio{font:13px 'Spline Sans Mono',monospace;margin:4px 0 10px}
+.admin{display:grid;grid-template-columns:110px 1fr;background:var(--card);font-size:12px;min-height:220px}
+.admin nav{padding:12px 8px;display:flex;flex-direction:column;gap:6px;background:var(--side);color:var(--sideInk)}
+.admin nav span{padding:6px 8px}.admin nav span.on{background:var(--acc);color:var(--accInk)}
+.admin main{padding:12px;display:flex;flex-direction:column;gap:10px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kpi{border:1px solid var(--line);padding:8px}.kpi b{display:block;font-size:19px}
+.barras{display:flex;gap:6px;align-items:flex-end;height:70px}
+.barras i{flex:1;background:var(--acc);height:var(--h);animation:subir .9s ease both}
+@keyframes subir{from{height:0}}
+
+/* 1 Cuarto oscuro */
+#i1{--bg:#efe9e4;--ink:#1a0f0d;--card:#fff;--acc:#c42b1c;--accInk:#fff;--hero:#160807;--heroInk:#ffd9d2;--side:#2a0f0c;--sideInk:#ffd9d2;--line:#0002}
+.dark #i1{--bg:#0d0505;--ink:#f3dcd7;--card:#1a0b0a;--acc:#ff4a36;--accInk:#1a0300;--line:#fff2}
+#i1 .btn{border-radius:2px}
+#i1 .btn:hover{box-shadow:0 0 0 1px var(--acc),0 0 28px var(--acc)}
+#i1 .foto{filter:brightness(.35) sepia(1) saturate(4) hue-rotate(-35deg);transition:filter 1.2s}
+#i1 .card:hover .foto{filter:none}
+#i1 .hero h3{animation:revelar 2.4s ease both}
+@keyframes revelar{from{opacity:0;filter:blur(14px)}}
+
+/* 2 Hoja de contacto */
+#i2{--bg:#f4f4f0;--ink:#111;--card:#fff;--acc:#f2b705;--accInk:#111;--hero:#111;--heroInk:#f4f4f0;--side:#111;--sideInk:#f4f4f0;--line:#1116}
+.dark #i2{--bg:#111;--ink:#eee;--card:#1b1b1b;--hero:#000;--side:#000;--line:#fff4}
+#i2 .hero::before,#i2 .hero::after{content:"";position:absolute;left:0;right:0;height:12px;background:repeating-linear-gradient(90deg,#f4f4f0 0 10px,transparent 10px 24px);animation:cinta 2s linear infinite}
+#i2 .hero::before{top:8px}#i2 .hero::after{bottom:4px}
+@keyframes cinta{to{transform:translateX(24px)}}
+#i2 .btn{font-family:'Spline Sans Mono',monospace;border-width:2px;box-shadow:4px 4px 0 var(--acc)}
+#i2 .btn:hover{transform:translate(4px,4px);box-shadow:0 0 0 var(--acc)}
+#i2 .card{border:1px solid var(--line)}
+
+/* 3 Visor de cámara */
+#i3{--bg:#f3f3f1;--ink:#121212;--card:#fff;--acc:#c42b1c;--accInk:#fff;--hero:#0b0b0b;--heroInk:#f3f3f1;--side:#121212;--sideInk:#f3f3f1;--line:#0002}
+.dark #i3{--bg:#0e0e0e;--ink:#f3f3f1;--card:#181818;--line:#fff2;--side:#000}
+#i3 .btn{border-color:transparent;margin:4px;overflow:visible}
+#i3 .btn:not(.p){background:#8882}
+#i3 .btn::before,#i3 .btn::after{content:"";position:absolute;width:11px;height:11px;border:2px solid var(--acc);transition:all .25s}
+#i3 .btn::before{top:-5px;left:-5px;border-width:2px 0 0 2px}
+#i3 .btn::after{bottom:-5px;right:-5px;border-width:0 2px 2px 0}
+#i3 .btn:hover::before,#i3 .btn:hover::after{width:calc(100% + 8px);height:calc(100% + 8px)}
+#i3 .btn:active{transform:scale(.95);filter:brightness(1.6)}
+#i3 .hero .rec{position:absolute;top:14px;right:16px;font:12px 'Spline Sans Mono';animation:parpadeo 1.4s steps(2) infinite}
+@keyframes parpadeo{50%{opacity:.2}}
+#i3 .foto{transition:filter .4s;filter:blur(2px)}#i3 .card:hover .foto{filter:none}
+
+/* 4 Costa de Algarrobo */
+#i4{--bg:#eef5f4;--ink:#0d2f38;--card:#fff;--acc:#e8623f;--accInk:#fff;--hero:linear-gradient(160deg,#0f5c6b,#69b3b0);--heroInk:#fff;--side:#0f5c6b;--sideInk:#fff;--line:#0d2f3822}
+.dark #i4{--bg:#08191e;--ink:#d9eeee;--card:#10262d;--hero:linear-gradient(160deg,#06222a,#135361);--side:#0a2027;--line:#fff2}
+#i4 h2,#i4 .hero h3{font-family:'Young Serif',serif;text-transform:none;font-stretch:100%;font-weight:400}
+#i4 .btn{border-radius:99px}
+#i4 .btn::before{content:"";position:absolute;inset:100% -20% 0;border-radius:45% 45% 0 0;background:#69b3b066;z-index:-1;transition:inset .5s}
+#i4 .btn:hover::before{inset:-10% -20% 0}
+#i4 .card,#i4 .admin,#i4 .hero,#i4 .foto,#i4 .kpi{border-radius:18px;overflow:hidden}
+
+/* 5 Vidrio y luz */
+#i5{--bg:#eceaf6;--ink:#17142a;--card:#ffffffb0;--acc:#6d4aff;--accInk:#fff;--hero:radial-gradient(circle at 20% 20%,#6d4aff,transparent 55%),radial-gradient(circle at 80% 70%,#ff5fa2,transparent 50%),#14102b;--heroInk:#fff;--side:#14102bdd;--sideInk:#fff;--line:#6d4aff44}
+.dark #i5{--bg:#0b0918;--ink:#ece9ff;--card:#ffffff10;--line:#ffffff22}
+#i5 .btn{border-radius:12px;border-color:var(--line);backdrop-filter:blur(8px)}
+#i5 .btn::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(90deg,transparent,#fff9,transparent);transform:skewX(-20deg)}
+#i5 .btn:hover::after{left:130%;transition:left .7s}
+#i5 .card,#i5 .admin,#i5 .kpi,#i5 .hero{border-radius:16px;overflow:hidden}
+#i5 .card{border:1px solid var(--line)}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div><h2>Elige 1 de 5</h2><p>Pasa el mouse por botones y tarjetas. Las cifras del panel son de ejemplo.</p></div>
+  <button class="modo" onclick="document.body.classList.toggle('dark')">Cambiar modo claro / oscuro</button>
+</header>
+<div id="ideas"></div>
+<script>
+const ideas = [
+  ['1. Cuarto oscuro','La foto se “revela” como en el laboratorio; botones con luz roja. Panel: shadcn/ui.','Motion + React Bits · next-themes · shadcn/ui'],
+  ['2. Hoja de contacto','Tira de película en movimiento y botones tipo etiqueta que se hunden. Panel: tablas densas.','Motion · next-themes · shadcn/ui + TanStack Table'],
+  ['3. Visor de cámara','Los botones “enfocan” con esquinas, el clic dispara como obturador. Panel con gráficos.','Motion + React Bits · next-themes · shadcn/ui + Recharts'],
+  ['4. Costa de Algarrobo','Colores de mar, botones redondos con ola. Panel amable y claro.','Motion · Mantine (panel) · next-themes'],
+  ['5. Vidrio y luz','Degradados, transparencias y brillo que cruza los botones. Panel tipo bento.','Magic UI o Aceternity · Motion · Recharts']
+];
+document.getElementById('ideas').innerHTML = ideas.map(([nombre, texto, lib], n) => `
+<section id="i${n+1}">
+  <h2>${nombre}</h2><p>${texto}</p><p class="lib">${lib}</p>
+  <div class="grid">
+    <div><p class="eti">INICIO</p><div class="hero">${n==2?'<span class="rec">● REC</span>':''}<h3>Inmortaliza<br>tus momentos</h3>
+      <div class="fila"><button class="btn p">Reservar sesión</button><button class="btn">Ver trabajos</button></div></div></div>
+    <div><p class="eti">TIENDA</p><div class="card"><div class="foto"></div><b>Llavero de ciprés grabado</b><p class="precio">Desde $3.500</p>
+      <div class="fila"><button class="btn p">Agregar al carrito</button><button class="btn">Ver precios</button></div></div></div>
+    <div><p class="eti">PANEL</p><div class="admin"><nav><span class="on">Resumen</span><span>Productos</span><span>Pedidos</span><span>Reservas</span><span>Álbumes</span></nav>
+      <main><div class="kpis"><div class="kpi">Ventas del mes<b>$000.000</b></div><div class="kpi">Pendientes<b>0</b></div></div>
+      <div class="barras">${[35,60,45,80,55,95,70].map(h=>`<i style="--h:${h}%"></i>`).join('')}</div>
+      <div class="fila"><button class="btn p">Nuevo producto</button></div></main></div></div>
+  </div>
+</section>`).join('');
+</script>
+</body>
+</html>

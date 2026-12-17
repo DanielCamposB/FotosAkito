@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fotos Akito · Dirección de arte (propuesta)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fibra:#F3F3F1; --blanco:#FFFFFF; --tinta:#121212; --plata:#63635F; --borde:#D8D8D3;
+  --laboratorio:#C42B1C; --cuarto:#0E0E0E;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--fibra);color:var(--tinta);font:400 16px/1.6 Archivo,sans-serif}
+img{display:block;max-width:100%}
+.mono{font:400 12px/1.4 "Spline Sans Mono",monospace;letter-spacing:.02em}
+.wide{font-stretch:125%;font-weight:700;letter-spacing:-.015em;line-height:1.02}
+.wrap{max-width:1320px;margin:0 auto;padding:0 clamp(20px,4vw,48px)}
+h2.wide{font-size:clamp(28px,3.6vw,46px);margin-bottom:16px}
+p.lead{max-width:58ch;color:var(--plata)}
+section{padding:clamp(64px,9vw,128px) 0 0}
+.btn{display:inline-block;padding:14px 22px;font-weight:600;font-size:14px;text-decoration:none;color:inherit;border:1px solid var(--tinta);white-space:nowrap;cursor:pointer;transition:transform .2s var(--ease)}
+.btn:active{transform:translateY(1px)}
+.btn.solid{background:var(--tinta);color:var(--blanco)}
+
+nav{display:flex;align-items:center;justify-content:space-between;height:76px;gap:16px}
+nav img{width:148px;height:62px;object-fit:cover;mix-blend-mode:multiply;filter:contrast(1.15) brightness(1.03)}
+@media(max-width:500px){nav img{width:112px;height:48px}nav .btn{padding:10px 14px}}
+nav ul{display:flex;gap:28px;list-style:none;font-size:14px;font-weight:500}
+@media(max-width:800px){nav ul{display:none}}
+
+.hero{position:relative;height:calc(100dvh - 76px);min-height:520px;overflow:hidden;background:var(--cuarto);color:#fff}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s var(--ease)}
+.hero img.on{opacity:1}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.62),rgba(0,0,0,0) 55%)} /* solo velo de lectura sobre la foto */
+.hero-copy{position:absolute;z-index:2;left:clamp(20px,4vw,48px);bottom:40px;right:20px}
+.hero h1{font-size:clamp(40px,7vw,100px);max-width:13ch;margin-bottom:24px}
+.hero .btn{border-color:#fff;margin:0 8px 8px 0}
+.hero .btn.solid{background:#fff;color:var(--tinta)}
+.counter{position:absolute;z-index:2;top:24px;left:clamp(20px,4vw,48px);right:clamp(20px,4vw,48px);display:flex;gap:16px;align-items:center}
+.counter .bar{flex:1;height:1px;background:rgba(255,255,255,.35)}
+.counter i{display:block;height:1px;background:#fff;width:0}
+.tag{position:absolute;z-index:2;right:20px;top:44px;color:#fff}
+
+.swatches{display:grid;grid-template-columns:repeat(6,1fr);margin-top:40px;border:1px solid var(--borde)}
+.sw{height:200px;padding:14px;display:flex;flex-direction:column;justify-content:flex-end}
+@media(max-width:800px){.swatches{grid-template-columns:repeat(2,1fr)}.sw{height:120px}}
+
+.types{display:grid;grid-template-columns:7fr 5fr;gap:48px;margin-top:40px}
+.types>div{border-top:1px solid var(--tinta);padding-top:20px}
+.big{font-size:clamp(34px,5vw,68px)}
+.serif{font-family:Newsreader,serif;font-weight:400;line-height:1.05;letter-spacing:-.01em}
+@media(max-width:800px){.types{grid-template-columns:1fr}}
+
+.sheet{columns:4 240px;column-gap:14px;margin-top:40px}
+.frame{break-inside:avoid;margin-bottom:22px;cursor:pointer;position:relative}
+.frame .ph{overflow:hidden;position:relative;background:#ddd}
+.frame img{width:100%;transition:transform .5s var(--ease)}
+.frame:hover img{transform:scale(1.03)}
+.frame .ph::after{content:"";position:absolute;inset:0;background:var(--fibra);transition:opacity 1s var(--ease)}
+.frame.dev .ph::after{opacity:0}
+.frame figcaption{display:flex;justify-content:space-between;color:var(--plata);padding-top:6px}
+.frame .mark{position:absolute;inset:-6px -6px 14px;border:3px solid var(--laboratorio);border-radius:48% 52% 50% 50%/6% 5% 7% 6%;transform:rotate(-.7deg);opacity:0;pointer-events:none;transition:opacity .2s}
+.frame[aria-pressed=true] .mark{opacity:1}
+
+.shop{display:grid;grid-template-columns:5fr 7fr;gap:56px;margin-top:40px;align-items:start}
+.shop img{aspect-ratio:4/5;object-fit:cover;width:100%}
+.price{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--borde);padding:16px 0}
+.price b{font-stretch:125%;font-size:clamp(22px,2.6vw,32px)}
+.price span{font-family:"Spline Sans Mono",monospace}
+@media(max-width:800px){.shop{grid-template-columns:1fr}}
+
+.dark{background:var(--cuarto);color:#eee;margin-top:clamp(64px,9vw,128px);padding:72px 0}
+.dark .lead{color:#aaa}
+.key{display:flex;gap:0;margin-top:28px;max-width:520px}
+.key input{flex:1;min-width:0;background:transparent;border:1px solid #777;color:#fff;padding:14px;font:500 16px "Spline Sans Mono",monospace;letter-spacing:.18em}
+.key button{background:#fff;color:#000;border:0;padding:0 22px;font:600 14px Archivo,sans-serif}
+label{display:block;margin-top:24px;font-size:13px}
+.key{margin-top:8px}
+.strip{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:40px}
+.strip div{position:relative}
+.strip img{aspect-ratio:3/2;object-fit:cover;width:100%}
+.strip div::after{content:"FOTOS AKITO · MUESTRA";position:absolute;inset:0;display:grid;place-items:center;color:rgba(255,255,255,.55);font:600 clamp(9px,1.2vw,15px) Archivo;font-stretch:125%;transform:rotate(-18deg)}
+@media(max-width:700px){.strip{grid-template-columns:repeat(2,1fr)}}
+
+dl{display:grid;grid-template-columns:220px 1fr;margin-top:32px;border-top:1px solid var(--tinta)}
+dt,dd{padding:16px 0;border-bottom:1px solid var(--borde)}
+dt{font-weight:700;font-stretch:125%}
+dd a{color:var(--laboratorio)}
+@media(max-width:700px){dl{grid-template-columns:1fr}dt{border:0;padding-bottom:0}}
+footer{padding:64px 0;color:var(--plata)}
+/* Opción B: Newsreader en títulos. La muestra "Opción A" de la sección Tipografías no cambia. */
+body.b h1.wide,body.b h2.wide,body.b h3.wide,body.b .price b{font-family:Newsreader,serif;font-stretch:normal;font-weight:400;letter-spacing:-.01em;line-height:1.05}
+body.b h1.wide{font-size:clamp(48px,8.4vw,120px)}
+body.b h2.wide{font-size:clamp(34px,4.4vw,56px)}
+.switch{position:fixed;z-index:10;right:16px;bottom:16px;display:flex;background:#fff;border:1px solid var(--tinta)}
+.switch button{border:0;background:none;color:var(--tinta);padding:10px 14px;font:600 13px Archivo,sans-serif;cursor:pointer}
+.switch button[aria-pressed=true]{background:var(--tinta);color:#fff}
+:focus-visible{outline:2px solid var(--laboratorio);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.frame:hover img{transform:none}}
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <nav aria-label="Principal">
+    <img src="referencias/logo.jpg" alt="Fotos Akito">
+    <ul><li>Trabajos</li><li>Eventos</li><li>Tienda</li><li>Fotos</li><li>Contacto</li></ul>
+    <span class="btn solid">Reservar sesión</span>
+  </nav>
+</header>
+
+<div class="hero">
+  <img class="on" src="https://picsum.photos/id/1011/1800/1100" alt="Foto de muestra">
+  <img src="https://picsum.photos/id/1027/1800/1100" alt="Foto de muestra">
+  <img src="https://picsum.photos/id/1043/1800/1100" alt="Foto de muestra">
+  <div class="counter mono"><span id="n">01</span><span class="bar"><i id="p"></i></span><span>03</span></div>
+  <span class="tag mono">Foto de muestra</span>
+  <div class="hero-copy">
+    <h1 class="wide">[NOMBRE DEL FOTÓGRAFO]</h1>
+    <a class="btn solid" href="#galeria">Ver trabajos</a><span class="btn">Reservar sesión</span>
+  </div>
+</div>
+
+<main>
+<section class="wrap">
+  <h2 class="wide">Concepto: hoja de contacto</h2>
+  <p class="lead">El sitio se comporta como el laboratorio que aparece en tu logo: papel fotográfico, tinta negra, cuadros numerados como negativos y un solo color, el rojo de la luz de seguridad. Las fotos ponen todo lo demás.</p>
+  <div class="swatches mono">
+    <div class="sw" style="background:#F3F3F1">Fibra<br>#F3F3F1<br>fondo</div>
+    <div class="sw" style="background:#FFFFFF">Blanco<br>#FFFFFF<br>paneles</div>
+    <div class="sw" style="background:#121212;color:#fff">Tinta<br>#121212<br>texto, botones</div>
+    <div class="sw" style="background:#63635F;color:#fff">Plata<br>#63635F<br>texto secundario</div>
+    <div class="sw" style="background:#C42B1C;color:#fff">Laboratorio<br>#C42B1C<br>selección y foco</div>
+    <div class="sw" style="background:#0E0E0E;color:#fff">Cuarto oscuro<br>#0E0E0E<br>álbumes y visor</div>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2 class="wide">Tipografías</h2>
+  <div class="types">
+    <div>
+      <p class="mono">Opción A (recomendada): Archivo, ancho 125 y normal</p>
+      <p class="wide big">Recuerdos en papel</p>
+      <p style="max-width:52ch">Texto corrido en Archivo normal. Impresión fotográfica, llaveros grabados y sesiones para eventos en Algarrobo.</p>
+      <p class="mono" style="margin-top:16px">Spline Sans Mono · 10×15 · $1.000 · cuadro 07A</p>
+    </div>
+    <div>
+      <p class="mono">Opción B: Newsreader para títulos, Archivo para texto</p>
+      <p class="serif big">Recuerdos en papel</p>
+      <p>Más clásica y de libro de fotografía. Pierde el parentesco con las mayúsculas anchas de “FOTOS” del logo.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="galeria">
+  <h2 class="wide">Galería</h2>
+  <p class="lead">Esto es una maqueta; en el sitio usaré el componente Masonry de React Bits adaptado. Las fotos aparecen como al revelarse. Haz clic en una para marcarla con lápiz graso: es el mismo gesto para elegir qué imprimir en el álbum.</p>
+  <div class="sheet" id="sheet"></div>
+</section>
+
+<section class="wrap">
+  <h2 class="wide">Tienda</h2>
+  <div class="shop">
+    <figure><img src="https://picsum.photos/id/1005/800/1000" alt="Foto de muestra"><figcaption class="mono">Foto de muestra</figcaption></figure>
+    <div>
+      <h3 class="wide" style="font-size:28px">Impresión fotográfica</h3>
+      <p class="lead">Precios tomados de tu volante.</p>
+      <div class="price"><b>10×15</b><span>$1.000</span></div>
+      <div class="price"><b>13×18</b><span>$1.500</span></div>
+      <div class="price"><b>15×20</b><span>$2.000</span></div>
+      <div class="price"><b>20×30</b><span>$4.000</span></div>
+      <div class="price"><b>30×40</b><span>$6.000</span></div>
+      <div class="price"><b>30×45</b><span>$8.000</span></div>
+      <p style="margin-top:24px"><span class="btn solid">Agregar al carrito</span></p>
+    </div>
+  </div>
+</section>
+
+<div class="dark">
+  <div class="wrap">
+    <h2 class="wide">Tus fotos</h2>
+    <p class="lead">El álbum privado es la única zona oscura del sitio: como entrar al cuarto oscuro. Las vistas previas llevan marca de agua.</p>
+    <label for="k">Clave de tu álbum</label>
+    <div class="key"><input id="k" placeholder="ABCD-1234"><button type="button">Abrir álbum</button></div>
+    <div class="strip">
+      <div><img src="https://picsum.photos/id/1039/600/400" alt="Foto de muestra"></div>
+      <div><img src="https://picsum.photos/id/1015/600/400" alt="Foto de muestra"></div>
+      <div><img src="https://picsum.photos/id/1025/600/400" alt="Foto de muestra"></div>
+      <div><img src="https://picsum.photos/id/64/600/400" alt="Foto de muestra"></div>
+    </div>
+  </div>
+</div>
+
+<section class="wrap">
+  <h2 class="wide">Movimiento y referencias</h2>
+  <dl>
+    <dt>Entrada</dt><dd>“Revelado”: un velo del color del papel se desvanece en 700–1000 ms, con 80 ms entre fotos. Solo anima opacidad.</dd>
+    <dt>Hover</dt><dd>Zoom de 3 % en 500 ms.</dd>
+    <dt>Páginas</dt><dd>Fundido de 250 ms.</dd>
+    <dt>Movimiento reducido</dt><dd>Con <span class="mono">prefers-reduced-motion</span> todo aparece sin animación y el carrusel no avanza solo.</dd>
+    <dt>Hero (21st.dev)</dt><dd><a href="https://21st.dev/@hyperiux/components/parallax-strip-slider">Parallax Strip Slider</a>: foto a pantalla completa, contador y barra de avance. Se adapta con fundido en vez de franjas. Alternativa: <a href="https://21st.dev/@sajad/components/slat-shutter-hero">Slat Shutter Hero</a>.</dd>
+    <dt>Galería (React Bits)</dt><dd><a href="https://reactbits.dev/components/masonry">Masonry</a>, sin fondos animados detrás de las fotos.</dd>
+    <dt>Referencias</dt><dd>Hojas de contacto de laboratorio, libros de fotografía impresos y tu propio logo (película y ampliadora).</dd>
+  </dl>
+</section>
+</main>
+<footer class="wrap mono">El Manatí 240, Villa El Mar 1, Algarrobo · @fotosakito · +56 9 9488 4052</footer>
+
+<div class="switch" role="group" aria-label="Tipografía"><button type="button" data-t="a">Tipografía A</button><button type="button" data-t="b">Tipografía B</button></div>
+
+<script>
+const choose=t=>{document.body.classList.toggle('b',t==='b');document.querySelectorAll('.switch button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===t));};
+document.querySelectorAll('.switch button').forEach(x=>x.onclick=()=>choose(x.dataset.t));
+choose(new URLSearchParams(location.search).get('tipo')==='b'?'b':'a');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const slides=[...document.querySelectorAll('.hero img')], bar=document.getElementById('p'), num=document.getElementById('n');
+let i=0;
+if(!still){
+  let t=0;
+  setInterval(()=>{ t+=2; if(t>100){t=0;slides[i].classList.remove('on');i=(i+1)%slides.length;slides[i].classList.add('on');num.textContent='0'+(i+1);} bar.style.width=t+'%'; },120);
+}
+const sheet=document.getElementById('sheet');
+const io=new IntersectionObserver(es=>es.filter(e=>e.isIntersecting).forEach((e,k)=>{setTimeout(()=>e.target.classList.add('dev'),still?0:k*80);io.unobserve(e.target)}));
+[[1011,500,620],[1027,500,380],[1005,500,500],[1043,500,330],[1039,500,640],[1015,500,400],[1025,500,560],[64,500,360]].forEach(([id,w,h],k)=>{
+  const f=document.createElement('figure');
+  f.className='frame'; f.tabIndex=0; f.setAttribute('role','button'); f.setAttribute('aria-pressed',k===2?'true':'false');
+  f.innerHTML=`<div class="ph"><img src="https://picsum.photos/id/${id}/${w}/${h}" width="${w}" height="${h}" alt="Foto de muestra" loading="lazy"></div><span class="mark"></span><figcaption class="mono"><span>${String(k+1).padStart(2,'0')}A</span><span>muestra</span></figcaption>`;
+  const toggle=()=>f.setAttribute('aria-pressed',f.getAttribute('aria-pressed')!=='true');
+  f.onclick=toggle; f.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}};
+  sheet.appendChild(f); io.observe(f);
+});
+</script>
+</body>
+</html>

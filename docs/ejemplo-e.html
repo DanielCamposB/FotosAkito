@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fotos Akito · Ejemplo E: Mesa de fotos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#F3F3F1;color:#121212;font:400 16px/1.5 Archivo,sans-serif;overflow:hidden}
+.table{position:relative;height:100dvh;min-height:600px;overflow:hidden}
+header{position:absolute;z-index:99;inset:0 0 auto 0;display:flex;justify-content:space-between;align-items:center;padding:16px clamp(16px,4vw,48px);pointer-events:none}
+header>*{pointer-events:auto}
+header img{width:140px;height:58px;object-fit:cover;mix-blend-mode:multiply;filter:contrast(1.15) brightness(1.03)}
+header a{color:inherit;font-size:14px}
+h1{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-stretch:62%;font-weight:900;text-transform:uppercase;line-height:.88;font-size:clamp(44px,min(8.5vw,11vh),130px);pointer-events:none;padding:0 16px}
+.print{position:absolute;width:clamp(96px,min(15vw,21vh),230px);aspect-ratio:4/5;margin:calc(clamp(96px,min(15vw,21vh),230px)*-.62) 0 0 calc(clamp(96px,min(15vw,21vh),230px)/-2);border:0;background:none;perspective:900px;cursor:grab;touch-action:none;left:50%;top:-30%;transition:left .8s cubic-bezier(.2,.7,.2,1),top .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+.print.held{transition:none;cursor:grabbing}
+.inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.print[aria-pressed=true] .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;background:#fff;padding:8px 8px 34px;backface-visibility:hidden;box-shadow:0 10px 24px rgba(18,18,18,.22)}
+.face img{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.back{transform:rotateY(180deg);display:flex;flex-direction:column;justify-content:center;align-items:center;font-family:Archivo,sans-serif}
+.back b{font-stretch:62%;font-weight:900;font-size:clamp(34px,4.5vw,64px);line-height:1}
+.back span{font-size:clamp(16px,2vw,24px);color:#C42B1C;font-weight:700}
+.controls{position:absolute;z-index:99;left:0;right:0;bottom:24px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.controls button{border:1px solid #121212;background:#F3F3F1;color:#121212;padding:12px 18px;font:600 14px Archivo,sans-serif;cursor:pointer}
+.controls .solid{background:#121212;color:#fff}
+.hint{position:absolute;z-index:99;left:0;right:0;top:80px;text-align:center;font-size:13px;color:#63635F;background:#F3F3F1;width:max-content;max-width:92%;margin:0 auto;padding:4px 10px;pointer-events:none}
+:focus-visible{outline:2px solid #C42B1C;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.print,.inner{transition:none}}
+</style>
+</head>
+<body>
+<div class="table" id="table">
+  <header><img src="referencias/logo.jpg" alt="Fotos Akito"><a href="ejemplo-d.html">Ver ejemplo D</a></header>
+  <h1>No dejes que<br>se queden solo<br>en la pantalla</h1>
+  <p class="hint">Arrastra las fotos. Tócalas para ver el precio de impresión. Fotos de muestra.</p>
+  <div class="controls">
+    <button type="button" id="mix">Desordenar</button>
+    <button type="button" id="clear">Juntar en un montón</button>
+    <button type="button" class="solid">Imprimir mis fotos</button>
+  </div>
+</div>
+<script>
+const table=document.getElementById('table');
+const data=[[1011,'10×15','$1.000',14,24,-9],[1027,'13×18','$1.500',38,19,5],[1005,'15×20','$2.000',63,21,-4],[1025,'20×30','$4.000',86,25,10],[1043,'30×40','$6.000',14,73,7],[1039,'30×45','$8.000',38,77,-6],[1015,'10×15','$1.000',63,75,4],[64,'13×18','$1.500',86,72,-11]];
+let z=1;
+const prints=data.map(([id,size,price])=>{
+  const b=document.createElement('button');
+  b.type='button';b.className='print';b.setAttribute('aria-pressed','false');b.setAttribute('aria-label',`Foto de muestra, impresión ${size} a ${price}`);
+  b.innerHTML=`<span class="inner"><span class="face"><img src="https://picsum.photos/id/${id}/500/600" alt=""></span><span class="face back"><b>${size}</b><span>${price}</span></span></span>`;
+  let start=null,moved=false;
+  b.onpointerdown=e=>{start={x:e.clientX-b.offsetLeft,y:e.clientY-b.offsetTop,cx:e.clientX,cy:e.clientY};moved=false;b.style.zIndex=++z;b.setPointerCapture(e.pointerId);};
+  b.onpointermove=e=>{if(!start)return;if(Math.hypot(e.clientX-start.cx,e.clientY-start.cy)>6){moved=true;b.classList.add('held');}if(moved){b.style.left=e.clientX-start.x+'px';b.style.top=e.clientY-start.y+'px';}};
+  b.onpointerup=b.onpointercancel=()=>{start=null;b.classList.remove('held');};
+  b.onclick=()=>{if(!moved)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');moved=false;};
+  table.appendChild(b);return b;
+});
+const place=(b,x,y,r)=>{b.style.left=x+'%';b.style.top=y+'%';b.style.transform=`rotate(${r}deg)`;};
+const spread=jitter=>prints.forEach((b,i)=>{const [,, ,x,y,r]=data[i];const j=()=>jitter?(Math.random()-.5)*10:0;setTimeout(()=>place(b,x+j(),y+j(),r+j()*2),i*70);});
+document.getElementById('mix').onclick=()=>spread(true);
+document.getElementById('clear').onclick=()=>prints.forEach((b,i)=>place(b,50,48,(i-4)*5));
+requestAnimationFrame(()=>spread(false));
+</script>
+</body>
+</html>
