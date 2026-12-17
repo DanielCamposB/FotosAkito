@@ -90,8 +90,10 @@ type Archivos = { original_path: string; standard_path: string; preview_path: st
 
 async function borrarArchivos(supabase: Admin, fotos: Archivos[]) {
   if (!fotos.length) return;
-  await supabase.storage.from("album-originales").remove(fotos.flatMap((f) => [f.original_path, f.standard_path]));
-  await supabase.storage.from("album-vistas").remove(fotos.map((f) => f.preview_path));
+  await Promise.all([
+    supabase.storage.from("album-originales").remove(fotos.flatMap((f) => [f.original_path, f.standard_path])),
+    supabase.storage.from("album-vistas").remove(fotos.map((f) => f.preview_path)),
+  ]);
 }
 
 export async function borrarFoto(form: FormData) {

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireAdmin } from "@/lib/auth";
+import { leerComoAdmin } from "@/lib/auth";
 import { formatoCLP } from "@/lib/dinero";
 import { fechaHora } from "@/lib/fechas";
 import { estados, type Estado } from "@/lib/pedidos/estados";
@@ -7,16 +7,17 @@ import { estados, type Estado } from "@/lib/pedidos/estados";
 type Props = { searchParams: Promise<{ estado?: string; q?: string }> };
 
 export default async function Pedidos({ searchParams }: Props) {
-  const { supabase } = await requireAdmin();
   const { estado, q = "" } = await searchParams;
   // Se quitan los caracteres que tienen significado en los filtros de PostgREST.
   const texto = q.replace(/[,()%*\\"]/g, "").trim();
 
-  let consulta = supabase.from("orders").select("id, number, customer_name, status, total, created_at").order("created_at", { ascending: false }).limit(100);
-  if (estado && Object.hasOwn(estados, estado)) consulta = consulta.eq("status", estado);
-  if (/^\d+$/.test(texto)) consulta = consulta.eq("number", texto);
-  else if (texto) consulta = consulta.or(`customer_name.ilike.*${texto}*,email.ilike.*${texto}*`);
-  const { data, error } = await consulta;
+  const { datos: { data, error } } = await leerComoAdmin((supabase) => {
+    let consulta = supabase.from("orders").select("id, number, customer_name, status, total, created_at").order("created_at", { ascending: false }).limit(100);
+    if (estado && Object.hasOwn(estados, estado)) consulta = consulta.eq("status", estado);
+    if (/^\d+$/.test(texto)) consulta = consulta.eq("number", texto);
+    else if (texto) consulta = consulta.or(`customer_name.ilike.*${texto}*,email.ilike.*${texto}*`);
+    return consulta;
+  });
   if (error) throw new Error("No se pudieron leer los pedidos.");
 
   return (

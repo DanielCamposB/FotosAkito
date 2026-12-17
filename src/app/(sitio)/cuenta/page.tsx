@@ -12,13 +12,13 @@ export const metadata: Metadata = { title: "Mi cuenta", robots: { index: false }
 
 export default async function Cuenta() {
   const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) redirect("/ingresar");
+  const usuario = (await supabase.auth.getClaims()).data?.claims;
+  if (!usuario) redirect("/ingresar");
   // El filtro por usuario es necesario: con sesión de administrador, RLS deja ver todos.
   const { data: pedidos, error } = await supabase
     .from("orders")
     .select("number, public_token, status, total, created_at")
-    .eq("user_id", auth.user.id)
+    .eq("user_id", usuario.sub)
     .order("created_at", { ascending: false });
   if (error) throw new Error("No se pudo leer el historial.");
 
@@ -27,7 +27,7 @@ export default async function Cuenta() {
       <Encabezado />
       <main className="mx-auto min-h-dvh max-w-6xl px-4 py-10 md:px-8">
         <h1 className="titulo mb-2 text-4xl">Mi cuenta</h1>
-        <p className="mb-8 text-plata">{auth.user.email}</p>
+        <p className="mb-8 text-plata">{usuario.email}</p>
         <h2 className="titulo mb-4 text-2xl">Mis pedidos</h2>
         {pedidos.length === 0 ? (
           <p className="text-plata">Todavía no tienes pedidos con esta cuenta.</p>

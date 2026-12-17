@@ -1,10 +1,9 @@
 import Link from "next/link";
-import { requireAdmin } from "@/lib/auth";
+import { leerComoAdmin } from "@/lib/auth";
 import { ContactoForm } from "./form";
 
 export default async function Configuracion() {
-  const { supabase } = await requireAdmin();
-  const { data, error } = await supabase.from("site_settings").select("value").eq("key", "contacto").maybeSingle();
+  const { datos: { data, error } } = await leerComoAdmin((supabase) => supabase.from("site_settings").select("value").eq("key", "contacto").maybeSingle());
   if (error) throw new Error("No se pudo leer la configuración.");
   return (
     <>

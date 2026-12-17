@@ -28,12 +28,10 @@ export async function bloquearRango(form: FormData) {
   const total = (Date.parse(hasta) - Date.parse(desde)) / 86_400_000 + 1;
   if (total < 1 || total > 92) redirect(`${volver(desde, "fechas")}`);
 
-  let listos = 0;
-  for (let i = 0; i < total; i++) {
-    const day = new Date(Date.parse(desde) + i * 86_400_000).toISOString().slice(0, 10);
-    const { error } = await supabase.from("blocked_dates").insert({ day, reason: motivo });
-    if (!error) listos++;
-  }
+  // Uno por uno pero al mismo tiempo: un día con reserva o ya bloqueado falla solo, sin frenar al resto.
+  const dias = Array.from({ length: total }, (_, i) => new Date(Date.parse(desde) + i * 86_400_000).toISOString().slice(0, 10));
+  const resultados = await Promise.all(dias.map((day) => supabase.from("blocked_dates").insert({ day, reason: motivo })));
+  const listos = resultados.filter((r) => !r.error).length;
   revalidatePath("/admin", "layout");
   redirect(`/admin/reservas?mes=${desde.slice(0, 7)}&aviso=rango&listos=${listos}&omitidos=${total - listos}`);
 }

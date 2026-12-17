@@ -115,9 +115,9 @@ export async function moverItem(form: FormData) {
   const { data, error } = await ordenados(supabase, c, form);
   if (error) throw new Error("No se pudo ordenar.");
   const nuevo = mover(data, data.findIndex((f) => f.id === id), paso);
-  for (const [i, fila] of nuevo.entries()) {
-    if (fila.sort_order !== i + 1) await supabase.from(c.tabla).update({ sort_order: i + 1 }).eq("id", fila.id);
-  }
+  await Promise.all(
+    nuevo.flatMap((fila, i) => (fila.sort_order !== i + 1 ? [supabase.from(c.tabla).update({ sort_order: i + 1 }).eq("id", fila.id)] : [])),
+  );
   publicar();
 }
 

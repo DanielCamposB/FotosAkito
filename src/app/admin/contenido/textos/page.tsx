@@ -1,12 +1,11 @@
 import Link from "next/link";
 import { PortadaForm, SobreMiForm } from "@/components/admin/Formularios";
-import { requireAdmin } from "@/lib/auth";
+import { leerComoAdmin } from "@/lib/auth";
 import type { Portada, SobreMi } from "@/lib/contenido/ajustes";
 import { urlImagen } from "@/lib/imagen";
 
 export default async function Textos() {
-  const { supabase } = await requireAdmin();
-  const { data, error } = await supabase.from("site_settings").select("key, value").in("key", ["portada", "sobre_mi"]);
+  const { datos: { data, error } } = await leerComoAdmin((supabase) => supabase.from("site_settings").select("key, value").in("key", ["portada", "sobre_mi"]));
   if (error) throw new Error("No se pudieron leer los textos.");
   const ajustes = Object.fromEntries(data.map((f) => [f.key, f.value]));
   const sobreMi = ajustes.sobre_mi as SobreMi | undefined;

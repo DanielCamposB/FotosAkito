@@ -8,7 +8,7 @@ import { leerAjustes, leerRedes } from "@/lib/contenido/leer";
 
 export default async function SitioLayout({ children }: { children: React.ReactNode }) {
   const [{ contacto }, redes, supabase] = await Promise.all([leerAjustes(), leerRedes(), createClient()]);
-  const conSesion = Boolean((await supabase.auth.getUser()).data.user);
+  const conSesion = Boolean((await supabase.auth.getClaims()).data?.claims);
   return (
     <>
       {children}

@@ -2,21 +2,20 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { Totales } from "@/components/carrito/Totales";
-import { requireAdmin } from "@/lib/auth";
+import { leerComoAdmin } from "@/lib/auth";
 import { formatoCLP } from "@/lib/dinero";
 import { describirReserva, fechaHora } from "@/lib/fechas";
 import { estados, sinEntrega, vendidos, type Estado, type Pedido } from "@/lib/pedidos/estados";
 import { cambiarEstado, verificarPago } from "../actions";
 
 export default async function DetallePedido({ params }: { params: Promise<{ id: string }> }) {
-  const { supabase } = await requireAdmin();
   const id = z.guid().safeParse((await params).id);
   if (!id.success) notFound();
-  const { data } = await supabase
+  const { supabase, datos: { data } } = await leerComoAdmin((s) => s
     .from("orders")
     .select("*, order_items(*, bookings(status)), order_status_history(*), payments(*)")
     .eq("id", id.data)
-    .maybeSingle();
+    .maybeSingle());
   if (!data) notFound();
   // Un pedido pagado cuya fecha tomó otra persona mientras vencía la retención.
   const sinFecha = vendidos.includes(data.status) && (data.order_items as { options: { fecha?: string }; bookings: unknown }[])
@@ -26,17 +25,22 @@ export default async function DetallePedido({ params }: { params: Promise<{ id: 
     payments: { id: string; provider_ref: string; buy_order: string; status: string; amount: number; created_at: string }[];
   };
 
-  // Enlaces temporales (1 hora) a los archivos privados del cliente.
+  // Enlaces temporales (1 hora) a los archivos privados del cliente y a los originales de las fotos de álbum pedidas, para imprimirlas.
   const rutas = pedido.order_items.flatMap((i) => i.files.map((f) => f.ruta));
-  const firmados = rutas.length ? (await supabase.storage.from("disenos").createSignedUrls(rutas, 3600)).data ?? [] : [];
+  const fotoIds = pedido.order_items.flatMap((i) => i.album_photo_id ?? []);
+  const [firmados, fotos] = await Promise.all([
+    rutas.length ? supabase.storage.from("disenos").createSignedUrls(rutas, 3600).then((r) => r.data ?? []) : [],
+    fotoIds.length ? supabase.from("album_photos").select("id, original_path").in("id", fotoIds).then((r) => r.data ?? []) : [],
+  ]);
   const enlace = new Map(firmados.map((f) => [f.path, f.signedUrl]));
 
-  // Originales de las fotos de álbum pedidas, para imprimirlas.
-  const fotoIds = pedido.order_items.flatMap((i) => i.album_photo_id ?? []);
-  const fotos = fotoIds.length ? (await supabase.from("album_photos").select("id, original_path").in("id", fotoIds)).data ?? [] : [];
+  const firmasOriginales = fotos.length
+    ? (await supabase.storage.from("album-originales").createSignedUrls(fotos.map((f) => f.original_path), 3600, { download: true })).data ?? []
+    : [];
+  const porRuta = new Map(firmasOriginales.map((f) => [f.path, f.signedUrl]));
   const originales = new Map<string, string>();
   for (const f of fotos) {
-    const url = (await supabase.storage.from("album-originales").createSignedUrl(f.original_path, 3600, { download: true })).data?.signedUrl;
+    const url = porRuta.get(f.original_path);
     if (url) originales.set(f.id, url);
   }
 

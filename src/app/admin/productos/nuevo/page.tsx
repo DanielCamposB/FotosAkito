@@ -1,10 +1,9 @@
 import Link from "next/link";
 import { ItemForm } from "@/components/admin/Formularios";
-import { requireAdmin } from "@/lib/auth";
+import { leerComoAdmin } from "@/lib/auth";
 
 export default async function NuevoProducto() {
-  const { supabase } = await requireAdmin();
-  const { data } = await supabase.from("categories").select("id, name").order("sort_order");
+  const { datos: { data } } = await leerComoAdmin((supabase) => supabase.from("categories").select("id, name").order("sort_order"));
   return (
     <>
       <Link href="/admin/productos" className="text-sm underline">Volver a Productos</Link>

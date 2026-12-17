@@ -2,7 +2,7 @@ import Link from "next/link";
 import { z } from "zod";
 import { IconCalendarPlus, IconChevronLeft, IconChevronRight, IconLock, IconLockOpen, IconTrash } from "@tabler/icons-react";
 import { Calendario } from "@/components/reservas/Calendario";
-import { requireAdmin } from "@/lib/auth";
+import { leerComoAdmin } from "@/lib/auth";
 import { nombreMes, sumarMeses } from "@/lib/calendario";
 import { fechaLarga, hoyChile } from "@/lib/fechas";
 import { leerReservas, type Reserva } from "@/lib/reservas-admin";
@@ -45,7 +45,6 @@ function FichaPropia({ e, conFecha }: { e: Evento; conFecha?: boolean }) {
 }
 
 export default async function Reservas({ searchParams }: Props) {
-  const { supabase } = await requireAdmin();
   const q = await searchParams;
   const hoy = hoyChile();
   const mes = /^\d{4}-(0[1-9]|1[0-2])$/.test(q.mes ?? "") ? q.mes! : hoy.slice(0, 7);
@@ -53,13 +52,13 @@ export default async function Reservas({ searchParams }: Props) {
   const siguiente = `${sumarMeses(mes, 1)}-01`;
   const columnas = "id, day, title, hours, place, notes";
 
-  const [delMes, proximas, bloqueos, propiosMes, propios] = await Promise.all([
+  const { datos: [delMes, proximas, bloqueos, propiosMes, propios] } = await leerComoAdmin((supabase) => Promise.all([
     leerReservas(supabase, `${mes}-01`, siguiente),
     leerReservas(supabase, hoy, "2100-01-01", 20),
     supabase.from("blocked_dates").select("day, reason").gte("day", `${mes}-01`).lt("day", siguiente),
     supabase.from("extra_events").select(columnas).gte("day", `${mes}-01`).lt("day", siguiente).order("created_at"),
     supabase.from("extra_events").select(columnas).gte("day", hoy).order("day").limit(20),
-  ]);
+  ]));
   if (bloqueos.error) throw new Error("No se pudieron leer los días bloqueados.");
   // Si la tabla aún no existe en la base, el resto de la página sigue funcionando.
   const faltaTabla = ["PGRST205", "42P01"].includes(propiosMes.error?.code ?? "");

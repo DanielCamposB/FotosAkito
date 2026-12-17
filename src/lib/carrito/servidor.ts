@@ -85,27 +85,28 @@ async function revisarFotos(items: Item[]) {
 
 /** Única fuente de verdad de los precios del carrito y del pedido. */
 export async function cotizar(lineas: Linea[], { codigo, entrega, zonaId }: Opciones): Promise<Cotizacion> {
-  const infos = await catalogoPorVariante();
+  const db = createAdminClient();
+  const code = codigo?.trim() ? codigo.trim().toUpperCase().slice(0, 30) : undefined;
+
+  // Lo que no depende de otra consulta se lee al mismo tiempo.
+  const [infos, zonaElegida, cuponLeido] = await Promise.all([
+    catalogoPorVariante(),
+    entrega === "envio" && zonaId
+      ? db.from("shipping_zones").select("id, comuna, cost").eq("id", zonaId).eq("is_active", true).maybeSingle().then((r) => r.data ?? undefined)
+      : undefined,
+    code ? db.from("coupons").select("*").eq("code", code).maybeSingle().then((r) => (r.data as Cupon | null) ?? undefined) : undefined,
+  ]);
   const items = lineas.map((l) => calcularItem(l, infos.get(l.variantId)));
-  await revisarFechas(items);
-  await revisarFotos(items);
+  await Promise.all([revisarFechas(items), revisarFotos(items)]);
   const sinEntrega = items.length > 0 && items.every((i) => i.linea.reserva || i.info?.kind === "digital");
   const subtotal = items.reduce((s, i) => s + i.total, 0);
-  const db = createAdminClient();
-
-  let zona: Cotizacion["zona"];
-  if (entrega === "envio" && zonaId && !sinEntrega) {
-    const { data } = await db.from("shipping_zones").select("id, comuna, cost").eq("id", zonaId).eq("is_active", true).maybeSingle();
-    zona = data ?? undefined;
-  }
+  const zona: Cotizacion["zona"] = sinEntrega ? undefined : zonaElegida;
 
   let descuento = 0;
   let cupon: string | undefined;
   let errorCupon: string | undefined;
-  if (codigo?.trim()) {
-    const code = codigo.trim().toUpperCase().slice(0, 30);
-    const { data } = await db.from("coupons").select("*").eq("code", code).maybeSingle();
-    const r = aplicarCupon((data as Cupon | null) ?? undefined, subtotal, hoyChile());
+  if (code) {
+    const r = aplicarCupon(cuponLeido, subtotal, hoyChile());
     descuento = r.descuento;
     errorCupon = r.error;
     if (!r.error) cupon = code;

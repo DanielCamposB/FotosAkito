@@ -27,9 +27,11 @@ export async function liberarReservas(pedidoId: string) {
 /** Abre un pago en la pasarela para un pedido pendiente. */
 export async function iniciarPago(pedido: { id: string; number: number; total: number }) {
   const db = createAdminClient();
-  const { data: libre } = await db.rpc("renovar_reservas", { p_pedido: pedido.id });
+  const [{ data: libre }, { count }] = await Promise.all([
+    db.rpc("renovar_reservas", { p_pedido: pedido.id }),
+    db.from("payments").select("id", { count: "exact", head: true }).eq("order_id", pedido.id),
+  ]);
   if (!libre) throw new FechaOcupada();
-  const { count } = await db.from("payments").select("id", { count: "exact", head: true }).eq("order_id", pedido.id);
   const ordenCompra = `FA-${pedido.number}${count ? `-${count + 1}` : ""}`;
   const { token, url } = await pasarela.crear({
     ordenCompra,
@@ -69,15 +71,18 @@ export async function registrarResultado(token: string, r: ResultadoPago) {
 async function avisarPago(pedido: Pedido) {
   const sitio = await urlSitio();
   const cliente = correoConfirmacion(pedido, `${sitio}/pedido/${pedido.public_token}`);
-  await enviarCorreo(pedido.email, cliente.asunto, cliente.html);
 
-  let destino = process.env.ADMIN_NOTIFY_EMAIL;
-  if (!destino) {
-    const { data } = await createAdminClient().from("site_settings").select("value").eq("key", "contacto").maybeSingle();
-    destino = data?.value?.email;
-  }
-  if (destino) {
-    const aviso = correoAviso(pedido, `${sitio}/admin/pedidos/${pedido.id}`);
-    await enviarCorreo(destino, aviso.asunto, aviso.html);
-  }
+  // El correo al cliente y el aviso al fotógrafo salen al mismo tiempo.
+  const avisarFotografo = async () => {
+    let destino = process.env.ADMIN_NOTIFY_EMAIL;
+    if (!destino) {
+      const { data } = await createAdminClient().from("site_settings").select("value").eq("key", "contacto").maybeSingle();
+      destino = data?.value?.email;
+    }
+    if (destino) {
+      const aviso = correoAviso(pedido, `${sitio}/admin/pedidos/${pedido.id}`);
+      await enviarCorreo(destino, aviso.asunto, aviso.html);
+    }
+  };
+  await Promise.all([enviarCorreo(pedido.email, cliente.asunto, cliente.html), avisarFotografo()]);
 }

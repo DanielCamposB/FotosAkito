@@ -1,16 +1,15 @@
 import Link from "next/link";
 import { IconPlus, IconTags } from "@tabler/icons-react";
 import { Lista } from "@/components/admin/Lista";
-import { requireAdmin } from "@/lib/auth";
+import { leerComoAdmin } from "@/lib/auth";
 
 export default async function Productos() {
-  const { supabase } = await requireAdmin();
-  const { data, error } = await supabase
+  const { datos: { data, error } } = await leerComoAdmin((supabase) => supabase
     .from("products")
     .select("*, categories(name)")
     .is("deleted_at", null)
     .order("sort_order")
-    .order("created_at");
+    .order("created_at"));
   if (error) throw new Error("No se pudieron leer los productos.");
 
   return (

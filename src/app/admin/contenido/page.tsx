@@ -1,13 +1,12 @@
 import { IconArrowDown, IconArrowUp, IconEye, IconEyeOff } from "@tabler/icons-react";
 import Link from "next/link";
-import { requireAdmin } from "@/lib/auth";
+import { leerComoAdmin } from "@/lib/auth";
 import { nombresSecciones, ordenarSecciones } from "@/lib/contenido/ajustes";
 import { colecciones } from "@/lib/contenido/colecciones";
 import { cambiarSecciones } from "./actions";
 
 export default async function Contenido() {
-  const { supabase } = await requireAdmin();
-  const { data, error } = await supabase.from("site_settings").select("value").eq("key", "secciones").maybeSingle();
+  const { datos: { data, error } } = await leerComoAdmin((supabase) => supabase.from("site_settings").select("value").eq("key", "secciones").maybeSingle());
   if (error) throw new Error("No se pudo leer el contenido.");
   const secciones = ordenarSecciones(data?.value);
   const enlaces = [

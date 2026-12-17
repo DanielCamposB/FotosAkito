@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
-import { requireAdmin } from "@/lib/auth";
+import { leerComoAdmin } from "@/lib/auth";
 import { urlSitio } from "@/lib/sitio";
 import { QR_BASE } from "@/lib/video/qr";
 import { borrarVideo } from "../actions";
@@ -11,10 +11,9 @@ import { VideoForm } from "../VideoForm";
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ aviso?: string }> };
 
 export default async function DetalleVideo({ params, searchParams }: Props) {
-  const { supabase } = await requireAdmin();
   const id = z.guid().safeParse((await params).id);
   if (!id.success) notFound();
-  const { data: video } = await supabase.from("videos").select("*").eq("id", id.data).maybeSingle();
+  const { datos: { data: video } } = await leerComoAdmin((supabase) => supabase.from("videos").select("*").eq("id", id.data).maybeSingle());
   if (!video) notFound();
   const url = `${await urlSitio()}/v/${video.slug}`;
   const { aviso } = await searchParams;

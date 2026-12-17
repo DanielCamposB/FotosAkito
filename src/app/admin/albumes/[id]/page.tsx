@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { descifrar } from "@/lib/albumes/clave";
-import { requireAdmin } from "@/lib/auth";
+import { leerComoAdmin } from "@/lib/auth";
 import { leerReservas } from "@/lib/reservas-admin";
 import { borrarAlbum, borrarFoto, cambiarClave, enviarClave, guardarAlbum } from "../actions";
 import { CamposAlbum } from "../Campos";
@@ -24,17 +24,15 @@ const avisos: Record<string, string> = {
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ aviso?: string }> };
 
 export default async function DetalleAlbum({ params, searchParams }: Props) {
-  const { supabase } = await requireAdmin();
   const id = z.guid().safeParse((await params).id);
   if (!id.success) notFound();
-  const { data: album } = await supabase.from("albums").select("*").eq("id", id.data).maybeSingle();
+  const { aviso } = await searchParams;
+  const { supabase, datos: [{ data: album }, { data: fotos, error }, reservas] } = await leerComoAdmin((s) => Promise.all([
+    s.from("albums").select("*").eq("id", id.data).maybeSingle(),
+    s.from("album_photos").select("id, name, preview_path").eq("album_id", id.data).order("name"),
+    leerReservas(s, "2000-01-01", "2100-01-01"),
+  ]));
   if (!album) notFound();
-
-  const [{ data: fotos, error }, reservas, { aviso }] = await Promise.all([
-    supabase.from("album_photos").select("id, name, preview_path").eq("album_id", album.id).order("name"),
-    leerReservas(supabase, "2000-01-01", "2100-01-01"),
-    searchParams,
-  ]);
   if (error) throw new Error("No se pudieron leer las fotos.");
   const firmas = fotos.length ? (await supabase.storage.from("album-vistas").createSignedUrls(fotos.map((f) => f.preview_path), 3600)).data ?? [] : [];
   const enlace = new Map(firmas.map((f) => [f.path, f.signedUrl]));

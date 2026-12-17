@@ -1,23 +1,28 @@
 import Link from "next/link";
-import { requireAdmin } from "@/lib/auth";
+import { leerComoAdmin } from "@/lib/auth";
 import { colecciones, type Coleccion, type ColeccionId } from "@/lib/contenido/colecciones";
 import { ItemForm } from "./Formularios";
 import { fotoDe, Lista } from "./Lista";
+
+type Opciones = Record<string, [string, string][]>;
 
 type Props = {
   coleccion: ColeccionId;
   ruta: string;
   volver: { href: string; texto: string };
   editar?: string;
-  opciones?: Record<string, [string, string][]>;
+  /** Puede llegar como promesa para leerla junto con la colección. */
+  opciones?: Opciones | Promise<Opciones>;
   aviso?: string;
 };
 
 /** Listado completo de una colección sin registro padre, con alta y edición. */
-export async function PaginaColeccion({ coleccion, ruta, volver, editar, opciones, aviso }: Props) {
-  const { supabase } = await requireAdmin();
+export async function PaginaColeccion({ coleccion, ruta, volver, editar, opciones: pedidas, aviso }: Props) {
   const c: Coleccion = colecciones[coleccion];
-  const { data, error } = await supabase.from(c.tabla).select("*").order("sort_order").order("created_at");
+  const { datos: [{ data, error }, opciones] } = await leerComoAdmin((supabase) => Promise.all([
+    supabase.from(c.tabla).select("*").order("sort_order").order("created_at"),
+    pedidas,
+  ]));
   if (error) throw new Error("No se pudo leer el contenido.");
   const item = data.find((f) => f.id === editar);
 

@@ -44,16 +44,16 @@ export async function firmarSubida(tipo: string, tamano: number) {
 
 export async function guardarCarrito(lineas: Linea[]) {
   const supabase = await createClient();
-  const { data } = await supabase.auth.getUser();
-  if (!data.user) return;
-  await supabase.from("carts").upsert({ user_id: data.user.id, items: lineasSchema.parse(lineas), updated_at: new Date().toISOString() });
+  const { data } = await supabase.auth.getClaims();
+  if (!data?.claims) return;
+  await supabase.from("carts").upsert({ user_id: data.claims.sub, items: lineasSchema.parse(lineas), updated_at: new Date().toISOString() });
 }
 
 export async function leerCarritoGuardado(): Promise<Linea[]> {
   const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) return [];
-  const { data } = await supabase.from("carts").select("items").eq("user_id", auth.user.id).maybeSingle();
+  const { data: auth } = await supabase.auth.getClaims();
+  if (!auth?.claims) return [];
+  const { data } = await supabase.from("carts").select("items").eq("user_id", auth.claims.sub).maybeSingle();
   return lineasSchema.safeParse(data?.items).data ?? [];
 }
 
@@ -102,12 +102,12 @@ export async function crearPedido(lineas: Linea[], datos: DatosPedido): Promise<
   if (c.total !== d.totalVisto) return { error: "Los precios cambiaron. Revisa el resumen y vuelve a pagar." };
 
   const sesion = await createClient();
-  const { data: auth } = await sesion.auth.getUser();
+  const { data: auth } = await sesion.auth.getClaims();
   const db = createAdminClient();
   const { data: pedido, error } = await db
     .from("orders")
     .insert({
-      user_id: auth.user?.id ?? null,
+      user_id: auth?.claims.sub ?? null,
       customer_name: d.nombre,
       email: d.email,
       phone: d.telefono,

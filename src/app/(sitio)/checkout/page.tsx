@@ -8,13 +8,13 @@ export const metadata: Metadata = { title: "Pagar", robots: { index: false } };
 
 export default async function PaginaCheckout() {
   const supabase = await createClient();
-  const [{ contacto }, zonas, auth] = await Promise.all([
+  // La sesión se valida sin ir a Supabase, así el perfil se lee junto con lo demás.
+  const user = (await supabase.auth.getClaims()).data?.claims;
+  const [{ contacto }, zonas, perfil] = await Promise.all([
     leerAjustes(),
     supabase.from("shipping_zones").select("id, comuna, cost, is_test_price").eq("is_active", true).order("sort_order"),
-    supabase.auth.getUser(),
+    user ? supabase.from("profiles").select("full_name, phone").eq("id", user.sub).maybeSingle().then((r) => r.data) : null,
   ]);
-  const user = auth.data.user;
-  const perfil = user ? (await supabase.from("profiles").select("full_name, phone").eq("id", user.id).maybeSingle()).data : null;
 
   return (
     <>

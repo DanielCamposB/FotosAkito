@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { requireAdmin } from "@/lib/auth";
+import { leerComoAdmin } from "@/lib/auth";
 import { VideoForm } from "./VideoForm";
 
 export default async function Videos() {
-  const { supabase } = await requireAdmin();
-  const { data, error } = await supabase.from("videos").select("id, slug, title, is_active, views").order("created_at", { ascending: false });
+  const { datos: { data, error } } = await leerComoAdmin((supabase) =>
+    supabase.from("videos").select("id, slug, title, is_active, views").order("created_at", { ascending: false }));
   if (error) throw new Error("No se pudieron leer los videos.");
 
   return (

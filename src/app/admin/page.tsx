@@ -1,19 +1,21 @@
 import { Tablero } from "@/components/admin/Tablero";
-import { requireAdmin } from "@/lib/auth";
+import { leerComoAdmin } from "@/lib/auth";
 import { sumarMeses } from "@/lib/calendario";
 import { fechaLarga, hoyChile } from "@/lib/fechas";
 import { leerReservas } from "@/lib/reservas-admin";
 import { vendidos, type Estado } from "@/lib/pedidos/estados";
 
 export default async function Resumen() {
-  const { supabase, user } = await requireAdmin();
-  const { data, error } = await supabase
-    .from("orders")
-    .select("status, total, created_at, order_items(product_name, quantity)")
-    .neq("status", "cancelado");
+  const { user, datos: [{ data, error }, reservas] } = await leerComoAdmin((supabase) => Promise.all([
+    supabase
+      .from("orders")
+      .select("status, total, created_at, order_items(product_name, quantity)")
+      .neq("status", "cancelado"),
+    leerReservas(supabase, hoyChile(), "2100-01-01", 20),
+  ]));
   if (error) throw new Error("No se pudo calcular el resumen.");
 
-  const proximas = (await leerReservas(supabase, hoyChile(), "2100-01-01", 20)).filter((r) => r.confirmada).slice(0, 5);
+  const proximas = reservas.filter((r) => r.confirmada).slice(0, 5);
   const mes = hoyChile().slice(0, 7);
   const enChile = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Santiago", year: "numeric", month: "2-digit" });
   const ventas = data

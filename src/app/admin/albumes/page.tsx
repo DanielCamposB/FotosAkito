@@ -1,17 +1,16 @@
 import Link from "next/link";
-import { requireAdmin } from "@/lib/auth";
+import { leerComoAdmin } from "@/lib/auth";
 import { fechaLarga, hoyChile } from "@/lib/fechas";
 import { leerReservas } from "@/lib/reservas-admin";
 import { crearAlbum } from "./actions";
 import { CamposAlbum } from "./Campos";
 
 export default async function Albumes({ searchParams }: { searchParams: Promise<{ aviso?: string }> }) {
-  const { supabase } = await requireAdmin();
-  const [{ data, error }, reservas, { aviso }] = await Promise.all([
+  const { aviso } = await searchParams;
+  const { datos: [{ data, error }, reservas] } = await leerComoAdmin((supabase) => Promise.all([
     supabase.from("albums").select("id, title, client_name, expires_at, is_active, album_photos(count)").order("created_at", { ascending: false }),
     leerReservas(supabase, "2000-01-01", "2100-01-01"),
-    searchParams,
-  ]);
+  ]));
   if (error) throw new Error("No se pudieron leer los álbumes.");
   const hoy = hoyChile();
 

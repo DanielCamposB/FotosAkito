@@ -2,22 +2,21 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ItemForm } from "@/components/admin/Formularios";
 import { fotoDe, Lista, type Fila } from "@/components/admin/Lista";
-import { requireAdmin } from "@/lib/auth";
+import { leerComoAdmin } from "@/lib/auth";
 import { colecciones } from "@/lib/contenido/colecciones";
 import { describirPrecio, type Precio } from "@/lib/tienda/precios";
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ editar?: string }> };
 
 export default async function Producto({ params, searchParams }: Props) {
-  const { supabase } = await requireAdmin();
   const { id } = await params;
   const { editar } = await searchParams;
-  const [producto, categorias, fotos, variantes] = await Promise.all([
+  const { datos: [producto, categorias, fotos, variantes] } = await leerComoAdmin((supabase) => Promise.all([
     supabase.from("products").select("*").eq("id", id).is("deleted_at", null).maybeSingle(),
     supabase.from("categories").select("id, name").order("sort_order"),
     supabase.from("product_images").select("*").eq("product_id", id).order("sort_order").order("created_at"),
     supabase.from("product_variants").select("*").eq("product_id", id).order("sort_order").order("created_at"),
-  ]);
+  ]));
   if (!producto.data) notFound();
   if (fotos.error || variantes.error) throw new Error("No se pudo leer el producto.");
 
